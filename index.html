@@ -3,26 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Шаровечка: Велике Полювання на Свиней (3D)</title>
+  <title>Шаровечка: Свинячий Драйв та Битва біля Сільради</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       overflow: hidden;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background: #87ceeb;
+      background: #7cc6fe;
       user-select: none;
     }
     #hud {
       position: fixed;
       top: 16px;
       left: 16px;
-      background: rgba(20, 25, 20, 0.78);
+      background: rgba(16, 22, 18, 0.82);
       color: #fff;
       padding: 14px 18px;
-      border-radius: 12px;
-      backdrop-filter: blur(4px);
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(6px);
       line-height: 1.5;
       z-index: 10;
+      min-width: 265px;
     }
     #hud h1 {
       font-size: 18px;
@@ -30,18 +32,86 @@
       color: #ffd166;
     }
     #hud .stats {
-      font-size: 16px;
-      font-weight: bold;
+      font-size: 15px;
+      font-weight: 600;
     }
     #hud .controls {
       margin-top: 8px;
-      font-size: 13px;
+      font-size: 12.5px;
       color: #cfd8dc;
+    }
+    #playerHpWrap {
+      margin-top: 8px;
+      background: rgba(255,255,255,0.14);
+      height: 10px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    #playerHpBar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #06d6a0, #80ed99);
+      transition: width 0.15s ease;
+    }
+    #bossHud {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 320px;
+      background: rgba(32, 14, 14, 0.86);
+      color: #fff;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(239, 71, 111, 0.45);
+      backdrop-filter: blur(6px);
+      z-index: 10;
+      display: none;
+    }
+    #bossTitle {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ff8fa3;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    #bossHpWrap {
+      width: 100%;
+      height: 14px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 7px;
+      overflow: hidden;
+    }
+    #bossHpBar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #d90429, #ff758f);
+      transition: width 0.15s ease;
+    }
+    #bossHint {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #ffd6de;
+    }
+    #banner {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 20, 16, 0.85);
+      color: #ffd166;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 600;
+      z-index: 10;
+      pointer-events: none;
+      border: 1px solid rgba(255, 209, 102, 0.35);
     }
     #overlay {
       position: fixed;
       inset: 0;
-      background: rgba(10, 15, 10, 0.82);
+      background: rgba(10, 15, 10, 0.85);
       color: #fff;
       display: none;
       flex-direction: column;
@@ -58,14 +128,15 @@
     }
     #overlay p {
       font-size: 18px;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
+      max-width: 520px;
     }
     #restartBtn {
-      padding: 12px 26px;
+      padding: 12px 28px;
       font-size: 16px;
       font-weight: bold;
       border: none;
-      border-radius: 8px;
+      border-radius: 10px;
       background: #06d6a0;
       color: #111;
       cursor: pointer;
@@ -77,17 +148,31 @@
   <div id="hud">
     <h1>Шаровечка: Свинячий Драйв</h1>
     <div class="stats">
-      Спіймано свиней: <span id="score">0</span> / <span id="total">10</span><br />
+      Свиней спіймано: <span id="score">0</span> / <span id="total">10</span><br />
+      Бос (Казимир Жугда): <span id="bossStatus">Чекає біля сільради</span><br />
       Час: <span id="timer">0.0</span> с
     </div>
+    <div id="playerHpWrap"><div id="playerHpBar"></div></div>
     <div class="controls">
-      Керування: <b>W / S</b> (або ↑ / ↓) — газ / задній хід, <b>A / D</b> (або ← / →) — поворот, <b>Shift</b> — турбо-руки
+      <b>W / S</b> або <b>↑ / ↓</b> — рух &nbsp;|&nbsp; <b>A / D</b> або <b>← / →</b> — поворот<br />
+      <b>Shift</b> — турбо-руки (таран та прискорення)
     </div>
   </div>
 
+  <div id="bossHud">
+    <div id="bossTitle">
+      <span>СІЛЬГОЛОВА КАЗИМИР ЖУГДА</span>
+      <span id="bossHpText">100%</span>
+    </div>
+    <div id="bossHpWrap"><div id="bossHpBar"></div></div>
+    <div id="bossHint">Тараньте на швидкості (особливо з Shift) та ухиляйтесь від печаток!</div>
+  </div>
+
+  <div id="banner">Зловіть свиней або вирушайте на північ до сільради битися з Казимиром Жугдою!</div>
+
   <div id="overlay">
-    <h2>Усіх свиней у Шаровечці зібрано!</h2>
-    <p id="finalTime"></p>
+    <h2 id="endTitle">Перемога!</h2>
+    <p id="endText"></p>
     <button id="restartBtn">Зіграти ще раз</button>
   </div>
 
@@ -102,91 +187,269 @@
   <script type="module">
     import * as THREE from 'three';
 
+    // --- Процедурні текстури для покращеної графіки ---
+    function createNoiseTexture(baseHex, speckHex, repeatX = 1, repeatY = 1) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 256;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, 256, 256);
+
+      for (let i = 0; i < 2600; i++) {
+        const x = Math.random() * 256;
+        const y = Math.random() * 256;
+        const r = 1 + Math.random() * 2.5;
+        ctx.fillStyle = speckHex;
+        ctx.globalAlpha = 0.08 + Math.random() * 0.16;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(repeatX, repeatY);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createSignTexture(title, subtitle, bgColor = '#1d3557', accentColor = '#ffd166') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 128;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, 512, 128);
+      ctx.strokeStyle = accentColor;
+      ctx.lineWidth = 6;
+      ctx.strokeRect(8, 8, 496, 112);
+
+      ctx.fillStyle = accentColor;
+      ctx.font = 'bold 34px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(title, 256, 56);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '22px Arial, sans-serif';
+      ctx.fillText(subtitle, 256, 94);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
     // --- Сцена, камера, рендерер ---
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x8ecae6);
-    scene.fog = new THREE.Fog(0x8ecae6, 45, 160);
+    scene.background = new THREE.Color(0x7cc6fe);
+    scene.fog = new THREE.FogExp2(0x8ecae6, 0.0085);
 
-    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 300);
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 350);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
     document.body.appendChild(renderer.domElement);
 
-    // --- Освітлення ---
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x4f772d, 0.85);
+    // --- Освітлення та сонце ---
+    const hemiLight = new THREE.HemisphereLight(0xd8f3dc, 0x3a5a40, 0.95);
     scene.add(hemiLight);
 
-    const dirLight = new THREE.DirectionalLight(0xfff3b0, 1.2);
-    dirLight.position.set(40, 65, 30);
+    const dirLight = new THREE.DirectionalLight(0xfff1c9, 1.55);
+    dirLight.position.set(55, 80, 40);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.set(2048, 2048);
-    dirLight.shadow.camera.near = 1;
-    dirLight.shadow.camera.far = 180;
-    const d = 75;
+    dirLight.shadow.camera.near = 5;
+    dirLight.shadow.camera.far = 220;
+    const d = 85;
     dirLight.shadow.camera.left = -d;
     dirLight.shadow.camera.right = d;
     dirLight.shadow.camera.top = d;
     dirLight.shadow.camera.bottom = -d;
+    dirLight.shadow.bias = -0.0005;
     scene.add(dirLight);
 
-    // --- Земля та сільська дорога ---
+    const sunMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(7, 24, 24),
+      new THREE.MeshBasicMaterial({ color: 0xfff3b0 })
+    );
+    sunMesh.position.set(110, 130, 80);
+    scene.add(sunMesh);
+
+    // --- Земля, дороги та площа біля сільради ---
+    const grassTex = createNoiseTexture('#4f772d', '#2b4517', 36, 36);
     const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(240, 240),
-      new THREE.MeshStandardMaterial({ color: 0x588157, roughness: 0.9 })
+      new THREE.PlaneGeometry(260, 260),
+      new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.92, metalness: 0.02 })
     );
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     scene.add(ground);
 
-    const roadMat = new THREE.MeshStandardMaterial({ color: 0xb08968, roughness: 1 });
-    const road1 = new THREE.Mesh(new THREE.PlaneGeometry(8, 220), roadMat);
+    const roadTex = createNoiseTexture('#a68a64', '#582f0e', 2, 30);
+    const roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.95 });
+
+    const road1 = new THREE.Mesh(new THREE.PlaneGeometry(9, 220), roadMat);
     road1.rotation.x = -Math.PI / 2;
     road1.position.y = 0.02;
     road1.receiveShadow = true;
     scene.add(road1);
 
-    const road2 = new THREE.Mesh(new THREE.PlaneGeometry(220, 8), roadMat);
+    const road2 = new THREE.Mesh(new THREE.PlaneGeometry(220, 9), roadMat);
     road2.rotation.x = -Math.PI / 2;
     road2.position.y = 0.02;
     road2.receiveShadow = true;
     scene.add(road2);
 
-    // --- Оточення села Шаровечка (хати, дерева, тин) ---
-    const obstacles = [];
+    // Площа біля сільради на півночі (z = -56)
+    const plaza = new THREE.Mesh(
+      new THREE.CylinderGeometry(24, 24, 0.06, 36),
+      new THREE.MeshStandardMaterial({ color: 0x8d99ae, roughness: 0.85 })
+    );
+    plaza.position.set(0, 0.02, -56);
+    plaza.receiveShadow = true;
+    scene.add(plaza);
 
-    function createHouse(x, z, rotY = 0) {
+    // --- Будівля сільради ---
+    const obstacles = [];
+    const SILRADA_POS = { x: 0, z: -72 };
+
+    function createSilrada(x, z) {
+      const group = new THREE.Group();
+      group.position.set(x, 0, z);
+
+      const wallTex = createNoiseTexture('#edf2f4', '#adb5bd', 3, 2);
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(20, 6.5, 11),
+        new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.75 })
+      );
+      body.position.y = 3.25;
+      body.castShadow = true;
+      body.receiveShadow = true;
+      group.add(body);
+
+      // Колони входу
+      const colMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 });
+      [-4.2, 4.2].forEach(cx => {
+        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.5, 6.2, 16), colMat);
+        col.position.set(cx, 3.1, 5.8);
+        col.castShadow = true;
+        group.add(col);
+      });
+
+      // Сходи / ґанок
+      const porch = new THREE.Mesh(
+        new THREE.BoxGeometry(11, 0.8, 3.2),
+        new THREE.MeshStandardMaterial({ color: 0x6c757d, roughness: 0.8 })
+      );
+      porch.position.set(0, 0.4, 6.4);
+      porch.receiveShadow = true;
+      group.add(porch);
+
+      // Дах
+      const roof = new THREE.Mesh(
+        new THREE.BoxGeometry(21.4, 1.4, 12.2),
+        new THREE.MeshStandardMaterial({ color: 0x2b2d42, roughness: 0.65 })
+      );
+      roof.position.y = 7.1;
+      roof.castShadow = true;
+      group.add(roof);
+
+      const pediment = new THREE.Mesh(
+        new THREE.ConeGeometry(8.2, 3.2, 4),
+        new THREE.MeshStandardMaterial({ color: 0x8d0801, roughness: 0.7 })
+      );
+      pediment.position.set(0, 9.2, 1.5);
+      pediment.rotation.y = Math.PI / 4;
+      pediment.castShadow = true;
+      group.add(pediment);
+
+      // Табличка "ШАРОВЕЦЬКА СІЛЬРАДА"
+      const signTex = createSignTexture('ШАРОВЕЦЬКА СІЛЬРАДА', 'РЕЗИДЕНЦІЯ КАЗИМИРА ЖУГДИ');
+      const sign = new THREE.Mesh(
+        new THREE.BoxGeometry(9.5, 2.2, 0.35),
+        new THREE.MeshStandardMaterial({ map: signTex, roughness: 0.4 })
+      );
+      sign.position.set(0, 5.2, 5.65);
+      group.add(sign);
+
+      // Прапор біля сільради
+      const pole = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.1, 0.12, 10, 10),
+        new THREE.MeshStandardMaterial({ color: 0xd9d9d9, metalness: 0.8 })
+      );
+      pole.position.set(11.5, 5, 4);
+      pole.castShadow = true;
+      group.add(pole);
+
+      const flagBlue = new THREE.Mesh(
+        new THREE.BoxGeometry(2.8, 0.9, 0.08),
+        new THREE.MeshStandardMaterial({ color: 0x0057b7 })
+      );
+      flagBlue.position.set(13, 9.2, 4);
+      group.add(flagBlue);
+
+      const flagYellow = new THREE.Mesh(
+        new THREE.BoxGeometry(2.8, 0.9, 0.08),
+        new THREE.MeshStandardMaterial({ color: 0xffd700 })
+      );
+      flagYellow.position.set(13, 8.3, 4);
+      group.add(flagYellow);
+
+      scene.add(group);
+      obstacles.push({ x, z, radius: 9.2 });
+    }
+
+    createSilrada(SILRADA_POS.x, SILRADA_POS.z);
+
+    // --- Хати та дерева села ---
+    const housePalette = [0xf8edeb, 0xfff1e6, 0xeef4ed, 0xf1faee];
+    const roofPalette = [0x9e2a2b, 0x7f4f24, 0x264653, 0x6a040f];
+
+    function createHouse(x, z, rotY, idx) {
       const group = new THREE.Group();
       group.position.set(x, 0, z);
       group.rotation.y = rotY;
 
       const walls = new THREE.Mesh(
-        new THREE.BoxGeometry(8, 4.2, 6),
-        new THREE.MeshStandardMaterial({ color: 0xf8edeb })
+        new THREE.BoxGeometry(8.2, 4.3, 6.2),
+        new THREE.MeshStandardMaterial({ color: housePalette[idx % housePalette.length], roughness: 0.8 })
       );
-      walls.position.y = 2.1;
+      walls.position.y = 2.15;
       walls.castShadow = true;
       walls.receiveShadow = true;
       group.add(walls);
 
       const roof = new THREE.Mesh(
-        new THREE.ConeGeometry(6.2, 3.2, 4),
-        new THREE.MeshStandardMaterial({ color: 0x9e2a2b })
+        new THREE.ConeGeometry(6.4, 3.3, 4),
+        new THREE.MeshStandardMaterial({ color: roofPalette[idx % roofPalette.length], roughness: 0.75 })
       );
-      roof.position.y = 5.8;
+      roof.position.y = 5.9;
       roof.rotation.y = Math.PI / 4;
       roof.castShadow = true;
       group.add(roof);
 
+      const winMat = new THREE.MeshStandardMaterial({ color: 0x90e0ef, roughness: 0.2, metalness: 0.3 });
+      [-2.1, 2.1].forEach(wx => {
+        const win = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.3, 0.2), winMat);
+        win.position.set(wx, 2.3, 3.15);
+        group.add(win);
+      });
+
       const door = new THREE.Mesh(
-        new THREE.BoxGeometry(1.1, 2.2, 0.2),
-        new THREE.MeshStandardMaterial({ color: 0x582f0e })
+        new THREE.BoxGeometry(1.2, 2.3, 0.22),
+        new THREE.MeshStandardMaterial({ color: 0x582f0e, roughness: 0.7 })
       );
-      door.position.set(0, 1.1, 3.05);
+      door.position.set(0, 1.15, 3.15);
       group.add(door);
 
       scene.add(group);
-      obstacles.push({ x, z, radius: 5.2 });
+      obstacles.push({ x, z, radius: 5.3 });
     }
 
     function createTree(x, z) {
@@ -194,113 +457,249 @@
       group.position.set(x, 0, z);
 
       const trunk = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.35, 0.5, 3, 8),
-        new THREE.MeshStandardMaterial({ color: 0x6f4518 })
+        new THREE.CylinderGeometry(0.35, 0.55, 3.2, 10),
+        new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 })
       );
-      trunk.position.y = 1.5;
+      trunk.position.y = 1.6;
       trunk.castShadow = true;
       group.add(trunk);
 
-      const crown = new THREE.Mesh(
-        new THREE.DodecahedronGeometry(2.3, 1),
-        new THREE.MeshStandardMaterial({ color: 0x386641 })
+      const c1 = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(2.4, 1),
+        new THREE.MeshStandardMaterial({ color: 0x2d6a4f, roughness: 0.85 })
       );
-      crown.position.y = 4.2;
-      crown.castShadow = true;
-      group.add(crown);
+      c1.position.set(0, 4.3, 0);
+      c1.castShadow = true;
+      group.add(c1);
+
+      const c2 = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(1.7, 1),
+        new THREE.MeshStandardMaterial({ color: 0x40916c, roughness: 0.85 })
+      );
+      c2.position.set(1.1, 3.7, 0.8);
+      c2.castShadow = true;
+      group.add(c2);
 
       scene.add(group);
-      obstacles.push({ x, z, radius: 1.5 });
+      obstacles.push({ x, z, radius: 1.55 });
     }
 
     const houseCoords = [
       [-18, -18, 0], [20, -16, Math.PI], [-22, 22, Math.PI / 2],
-      [24, 24, -Math.PI / 2], [-45, -12, 0], [44, 15, Math.PI],
-      [-14, 48, 0], [18, -46, Math.PI]
+      [24, 24, -Math.PI / 2], [-46, -12, 0], [45, 15, Math.PI],
+      [-16, 48, 0], [18, -36, Math.PI], [-42, 42, Math.PI / 3], [42, -38, -Math.PI / 4]
     ];
-    houseCoords.forEach(([x, z, r]) => createHouse(x, z, r));
+    houseCoords.forEach(([x, z, r], i) => createHouse(x, z, r, i));
 
-    for (let i = 0; i < 45; i++) {
-      const x = (Math.random() - 0.5) * 180;
-      const z = (Math.random() - 0.5) * 180;
-      if (Math.abs(x) < 9 || Math.abs(z) < 9) continue;
+    for (let i = 0; i < 55; i++) {
+      const x = (Math.random() - 0.5) * 190;
+      const z = (Math.random() - 0.5) * 190;
+      if (Math.abs(x) < 9.5 || Math.abs(z) < 9.5) continue;
+      if (Math.hypot(x - SILRADA_POS.x, z - (SILRADA_POS.z + 16)) < 26) continue;
       if (obstacles.some(o => Math.hypot(o.x - x, o.z - z) < 9)) continue;
       createTree(x, z);
     }
 
-    // --- Модель гравця на інвалідному візку ---
+    // --- Курява з-під коліс ---
+    const dustParticles = [];
+    const dustGeo = new THREE.DodecahedronGeometry(0.26, 0);
+    const dustMat = new THREE.MeshStandardMaterial({ color: 0xdcc5a8, roughness: 1, transparent: true, opacity: 0.75 });
+
+    function spawnDust(x, z) {
+      if (dustParticles.length > 45) return;
+      const m = new THREE.Mesh(dustGeo, dustMat);
+      m.position.set(x + (Math.random() - 0.5) * 0.6, 0.25, z + (Math.random() - 0.5) * 0.6);
+      scene.add(m);
+      dustParticles.push({ mesh: m, life: 0.45 });
+    }
+
+    // --- Гравець на інвалідному візку ---
     const player = new THREE.Group();
     scene.add(player);
 
-    const frameMat = new THREE.MeshStandardMaterial({ color: 0x1d3557, metalness: 0.5, roughness: 0.4 });
-    const seatMat = new THREE.MeshStandardMaterial({ color: 0x2b2d42 });
-    const tireMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.8 });
-    const rimMat = new THREE.MeshStandardMaterial({ color: 0xd9d9d9, metalness: 0.8 });
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x1d3557, metalness: 0.65, roughness: 0.35 });
+    const seatMat = new THREE.MeshStandardMaterial({ color: 0x2b2d42, roughness: 0.8 });
+    const tireMat = new THREE.MeshStandardMaterial({ color: 0x141414, roughness: 0.85 });
+    const rimMat = new THREE.MeshStandardMaterial({ color: 0xe5e5e5, metalness: 0.85, roughness: 0.25 });
 
-    // Сидіння та спинка
-    const seat = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.16, 1.1), seatMat);
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.16, 1.12), seatMat);
     seat.position.set(0, 0.75, 0);
     seat.castShadow = true;
     player.add(seat);
 
-    const backrest = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.0, 0.16), seatMat);
+    const backrest = new THREE.Mesh(new THREE.BoxGeometry(1.12, 1.0, 0.16), seatMat);
     backrest.position.set(0, 1.25, -0.48);
     backrest.castShadow = true;
     player.add(backrest);
 
-    // Підлокітники та підніжка
     [-0.58, 0.58].forEach(side => {
       const arm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.9), frameMat);
       arm.position.set(side, 1.05, -0.05);
       player.add(arm);
     });
-    const footrest = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.08, 0.4), frameMat);
+
+    const footrest = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.08, 0.42), frameMat);
     footrest.position.set(0, 0.35, 0.7);
     player.add(footrest);
 
-    // Персонаж у візку
+    const characterRig = new THREE.Group();
+    player.add(characterRig);
+
     const torso = new THREE.Mesh(
-      new THREE.BoxGeometry(0.75, 0.95, 0.45),
-      new THREE.MeshStandardMaterial({ color: 0xe76f51 })
+      new THREE.BoxGeometry(0.76, 0.96, 0.46),
+      new THREE.MeshStandardMaterial({ color: 0xe76f51, roughness: 0.7 })
     );
     torso.position.set(0, 1.3, -0.15);
     torso.castShadow = true;
-    player.add(torso);
+    characterRig.add(torso);
 
     const head = new THREE.Mesh(
-      new THREE.SphereGeometry(0.32, 16, 16),
-      new THREE.MeshStandardMaterial({ color: 0xffcdb2 })
+      new THREE.SphereGeometry(0.32, 20, 20),
+      new THREE.MeshStandardMaterial({ color: 0xffcdb2, roughness: 0.65 })
     );
     head.position.set(0, 2.02, -0.1);
     head.castShadow = true;
-    player.add(head);
+    characterRig.add(head);
 
-    // Великі задні колеса + обручі
+    const cap = new THREE.Mesh(
+      new THREE.BoxGeometry(0.56, 0.16, 0.56),
+      new THREE.MeshStandardMaterial({ color: 0xf4a261, roughness: 0.7 })
+    );
+    cap.position.set(0, 2.3, -0.06);
+    characterRig.add(cap);
+
     const bigWheels = [];
     [-0.68, 0.68].forEach(side => {
       const wheelGroup = new THREE.Group();
       wheelGroup.position.set(side, 0.65, -0.15);
 
-      const tire = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.08, 12, 28), tireMat);
+      const tire = new THREE.Mesh(new THREE.TorusGeometry(0.6, 0.085, 14, 32), tireMat);
       tire.rotation.y = Math.PI / 2;
       tire.castShadow = true;
       wheelGroup.add(tire);
 
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.03, 8, 24), rimMat);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.03, 10, 24), rimMat);
       rim.rotation.y = Math.PI / 2;
       wheelGroup.add(rim);
+
+      for (let s = 0; s < 6; s++) {
+        const spoke = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.94, 6), rimMat);
+        spoke.rotation.x = (s * Math.PI) / 3;
+        wheelGroup.add(spoke);
+      }
 
       player.add(wheelGroup);
       bigWheels.push(wheelGroup);
     });
 
-    // Передні маленькі колеса
     [-0.45, 0.45].forEach(side => {
-      const caster = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.05, 8, 16), tireMat);
+      const caster = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.05, 10, 18), tireMat);
       caster.rotation.y = Math.PI / 2;
       caster.position.set(side, 0.25, 0.55);
       player.add(caster);
     });
+
+    // --- Бос: Сільголова Казимир Жугда біля сільради ---
+    const bossGroup = new THREE.Group();
+    bossGroup.position.set(0, 0, -55);
+    scene.add(bossGroup);
+
+    const suitMat = new THREE.MeshStandardMaterial({ color: 0x1b263b, roughness: 0.6 });
+    const shirtMat = new THREE.MeshStandardMaterial({ color: 0xf8f9fa, roughness: 0.5 });
+    const tieMat = new THREE.MeshStandardMaterial({ color: 0xd90429, roughness: 0.5 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf4a261, roughness: 0.6 });
+    const mustacheMat = new THREE.MeshStandardMaterial({ color: 0x3d2314, roughness: 0.9 });
+
+    const bossLegs = [];
+    [-0.55, 0.55].forEach(lx => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.4, 0.6), suitMat);
+      leg.position.set(lx, 0.7, 0);
+      leg.castShadow = true;
+      bossGroup.add(leg);
+      bossLegs.push(leg);
+    });
+
+    const bossTorso = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.2, 1.25), suitMat);
+    bossTorso.position.set(0, 2.45, 0);
+    bossTorso.castShadow = true;
+    bossGroup.add(bossTorso);
+
+    const bossShirt = new THREE.Mesh(new THREE.BoxGeometry(0.65, 1.8, 0.12), shirtMat);
+    bossShirt.position.set(0, 2.55, 0.62);
+    bossGroup.add(bossShirt);
+
+    const bossTie = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.35, 0.15), tieMat);
+    bossTie.position.set(0, 2.4, 0.65);
+    bossGroup.add(bossTie);
+
+    // Масивна голова Казимира Жугди
+    const bossHead = new THREE.Mesh(new THREE.SphereGeometry(0.95, 24, 24), skinMat);
+    bossHead.scale.set(1.08, 1.0, 1.0);
+    bossHead.position.set(0, 4.45, 0.08);
+    bossHead.castShadow = true;
+    bossGroup.add(bossHead);
+
+    // Густі вуса сільголови
+    const mustacheL = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.2, 0.25), mustacheMat);
+    mustacheL.position.set(-0.26, 4.22, 0.98);
+    mustacheL.rotation.z = 0.12;
+    bossGroup.add(mustacheL);
+
+    const mustacheR = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.2, 0.25), mustacheMat);
+    mustacheR.position.set(0.26, 4.22, 0.98);
+    mustacheR.rotation.z = -0.12;
+    bossGroup.add(mustacheR);
+
+    // Кашкет сільголови
+    const bossCapTop = new THREE.Mesh(new THREE.CylinderGeometry(0.98, 1.05, 0.35, 24), suitMat);
+    bossCapTop.position.set(0, 5.32, 0.05);
+    bossCapTop.castShadow = true;
+    bossGroup.add(bossCapTop);
+
+    const bossVisor = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.1, 0.65), tireMat);
+    bossVisor.position.set(0, 5.18, 0.92);
+    bossGroup.add(bossVisor);
+
+    // Руки боса (одна тримає велику печатку сільради)
+    const bossArmL = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.6, 0.45), suitMat);
+    bossArmL.position.set(-1.32, 2.4, 0);
+    bossArmL.castShadow = true;
+    bossGroup.add(bossArmL);
+
+    const bossArmR = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.6, 0.45), suitMat);
+    bossArmR.position.set(1.32, 2.5, 0.25);
+    bossArmR.rotation.x = -0.5;
+    bossArmR.castShadow = true;
+    bossGroup.add(bossArmR);
+
+    const stamp = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.42, 0.42, 0.35, 20),
+      new THREE.MeshStandardMaterial({ color: 0xffb703, metalness: 0.6, roughness: 0.3 })
+    );
+    stamp.position.set(1.35, 2.1, 0.85);
+    stamp.castShadow = true;
+    bossGroup.add(stamp);
+
+    // Снаряди-ухвали боса
+    const bossProjectiles = [];
+    const projGeo = new THREE.BoxGeometry(0.75, 0.2, 0.95);
+    const projMat = new THREE.MeshStandardMaterial({ color: 0xffbe0b, emissive: 0x590d22, roughness: 0.4 });
+
+    function spawnBossSeal() {
+      const dx = player.position.x - bossGroup.position.x;
+      const dz = player.position.z - bossGroup.position.z;
+      const len = Math.hypot(dx, dz) || 1;
+      const mesh = new THREE.Mesh(projGeo, projMat);
+      mesh.position.set(bossGroup.position.x, 2.3, bossGroup.position.z);
+      mesh.castShadow = true;
+      scene.add(mesh);
+      bossProjectiles.push({
+        mesh,
+        vx: (dx / len) * 15,
+        vz: (dz / len) * 15,
+        life: 3.2
+      });
+    }
 
     // --- Свині ---
     const TOTAL_PIGS = 10;
@@ -309,8 +708,8 @@
     let startTime = performance.now();
     let gameFinished = false;
 
-    const pigBodyMat = new THREE.MeshStandardMaterial({ color: 0xffafcc, roughness: 0.6 });
-    const pigSnoutMat = new THREE.MeshStandardMaterial({ color: 0xff70a6 });
+    const pigBodyMat = new THREE.MeshStandardMaterial({ color: 0xffafcc, roughness: 0.55 });
+    const pigSnoutMat = new THREE.MeshStandardMaterial({ color: 0xff70a6, roughness: 0.6 });
 
     function createPig() {
       const group = new THREE.Group();
@@ -325,12 +724,11 @@
       head.castShadow = true;
       group.add(head);
 
-      const snout = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.16, 12), pigSnoutMat);
+      const snout = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.16, 14), pigSnoutMat);
       snout.rotation.x = Math.PI / 2;
       snout.position.set(0, 0.68, 1.06);
       group.add(snout);
 
-      // Ноги
       [[-0.25, 0.4], [0.25, 0.4], [-0.25, -0.4], [0.25, -0.4]].forEach(([lx, lz]) => {
         const leg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.35, 0.16), pigSnoutMat);
         leg.position.set(lx, 0.18, lz);
@@ -341,7 +739,7 @@
       do {
         px = (Math.random() - 0.5) * 140;
         pz = (Math.random() - 0.5) * 140;
-      } while (Math.hypot(px, pz) < 12);
+      } while (Math.hypot(px, pz) < 12 || Math.hypot(px - SILRADA_POS.x, pz - (SILRADA_POS.z + 16)) < 24);
 
       group.position.set(px, 0, pz);
       scene.add(group);
@@ -353,16 +751,62 @@
       };
     }
 
+    // --- Стан гравця та боса ---
+    const BOSS_MAX_HP = 100;
+    let bossHp = BOSS_MAX_HP;
+    let bossAlive = true;
+    let bossAttackCooldown = 1.6;
+    let bossHitCooldown = 0;
+
+    let playerHp = 100;
+    let playerInvuln = 0;
+    let speed = 0;
+
+    const bossHudEl = document.getElementById('bossHud');
+    const bossHpBarEl = document.getElementById('bossHpBar');
+    const bossHpTextEl = document.getElementById('bossHpText');
+    const bossStatusEl = document.getElementById('bossStatus');
+    const playerHpBarEl = document.getElementById('playerHpBar');
+    const bannerEl = document.getElementById('banner');
+
+    function updateHpBars() {
+      playerHpBarEl.style.width = `${Math.max(0, playerHp)}%`;
+      const pct = Math.max(0, Math.round((bossHp / BOSS_MAX_HP) * 100));
+      bossHpBarEl.style.width = `${pct}%`;
+      bossHpTextEl.textContent = `${pct}%`;
+    }
+
+    function showEndOverlay(title, text) {
+      gameFinished = true;
+      document.getElementById('endTitle').textContent = title;
+      document.getElementById('endText').textContent = text;
+      document.getElementById('overlay').style.display = 'flex';
+    }
+
     function resetGame() {
       pigs.forEach(p => scene.remove(p.mesh));
       pigs = [];
+      bossProjectiles.forEach(pr => scene.remove(pr.mesh));
+      bossProjectiles.length = 0;
+
       caughtCount = 0;
+      bossHp = BOSS_MAX_HP;
+      bossAlive = true;
+      bossAttackCooldown = 1.6;
+      bossHitCooldown = 0;
+      playerHp = 100;
+      playerInvuln = 0;
+      speed = 0;
       gameFinished = false;
       startTime = performance.now();
 
       player.position.set(0, 0, 0);
       player.rotation.y = 0;
-      speed = 0;
+      bossGroup.position.set(0, 0, -55);
+      bossGroup.visible = true;
+      bossHudEl.style.display = 'none';
+      bossStatusEl.textContent = 'Чекає біля сільради';
+      bannerEl.textContent = 'Зловіть свиней або вирушайте на північ до сільради битися з Казимиром Жугдою!';
 
       for (let i = 0; i < TOTAL_PIGS; i++) {
         pigs.push(createPig());
@@ -371,6 +815,7 @@
       document.getElementById('score').textContent = '0';
       document.getElementById('total').textContent = String(TOTAL_PIGS);
       document.getElementById('overlay').style.display = 'none';
+      updateHpBars();
     }
 
     document.getElementById('restartBtn').addEventListener('click', resetGame);
@@ -386,8 +831,7 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    // --- Ігровий цикл ---
-    let speed = 0;
+    // --- Головний цикл ---
     let lastTime = performance.now();
     resetGame();
 
@@ -400,71 +844,69 @@
         const elapsed = (now - startTime) / 1000;
         document.getElementById('timer').textContent = elapsed.toFixed(1);
 
+        if (playerInvuln > 0) playerInvuln -= dt;
+        if (bossHitCooldown > 0) bossHitCooldown -= dt;
+
         const forward = keys['KeyW'] || keys['ArrowUp'];
         const backward = keys['KeyS'] || keys['ArrowDown'];
         const left = keys['KeyA'] || keys['ArrowLeft'];
         const right = keys['KeyD'] || keys['ArrowRight'];
         const turbo = keys['ShiftLeft'] || keys['ShiftRight'];
 
-        const maxSpeed = turbo ? 22 : 14;
-        const accel = turbo ? 32 : 20;
+        const maxSpeed = turbo ? 24 : 15;
+        const accel = turbo ? 36 : 22;
 
         if (forward) speed += accel * dt;
         else if (backward) speed -= accel * 0.8 * dt;
-        else speed *= Math.pow(0.08, dt); // тертя кочення
+        else speed *= Math.pow(0.08, dt);
 
         speed = Math.max(-maxSpeed * 0.5, Math.min(maxSpeed, speed));
 
-        const turnSpeed = 2.4;
+        const turnSpeed = 2.5;
         if (left) player.rotation.y += turnSpeed * dt;
         if (right) player.rotation.y -= turnSpeed * dt;
 
         const nextX = player.position.x + Math.sin(player.rotation.y) * speed * dt;
         const nextZ = player.position.z + Math.cos(player.rotation.y) * speed * dt;
 
-        // Перевірка меж села та зіткнень із будівлями/деревами
-        const boundedX = Math.max(-105, Math.min(105, nextX));
-        const boundedZ = Math.max(-105, Math.min(105, nextZ));
+        const boundedX = Math.max(-108, Math.min(108, nextX));
+        const boundedZ = Math.max(-108, Math.min(108, nextZ));
         const hitObstacle = obstacles.some(o => Math.hypot(o.x - boundedX, o.z - boundedZ) < o.radius + 0.9);
 
         if (!hitObstacle) {
           player.position.x = boundedX;
           player.position.z = boundedZ;
         } else {
-          speed = -speed * 0.3;
+          speed = -speed * 0.35;
         }
 
-        // Обертання коліс візка
+        // Анімація коліс, візка та куряви
         bigWheels.forEach(w => { w.rotation.x += (speed * dt) / 0.6; });
+        characterRig.position.y = Math.abs(Math.sin(now * 0.015)) * (Math.abs(speed) > 1 ? 0.05 : 0.01);
+        if (Math.abs(speed) > 9 && Math.random() < 0.55) {
+          spawnDust(player.position.x, player.position.z);
+        }
 
-        // Рух свиней та перевірка вилову
+        // Рух свиней та збір
         for (let i = pigs.length - 1; i >= 0; i--) {
           const pig = pigs[i];
           const dx = pig.mesh.position.x - player.position.x;
           const dz = pig.mesh.position.z - player.position.z;
           const dist = Math.hypot(dx, dz);
 
-          // Спіймали свиню!
-          if (dist < 1.85) {
+          if (dist < 1.9) {
             scene.remove(pig.mesh);
             pigs.splice(i, 1);
             caughtCount++;
             document.getElementById('score').textContent = String(caughtCount);
-
-            if (caughtCount >= TOTAL_PIGS) {
-              gameFinished = true;
-              document.getElementById('finalTime').textContent =
-                `Ваш час: ${elapsed.toFixed(1)} секунд!`;
-              document.getElementById('overlay').style.display = 'flex';
-            }
+            bannerEl.textContent = `Свиню спіймано! (${caughtCount}/${TOTAL_PIGS})`;
             continue;
           }
 
-          // Якщо гравець близько — свиня тікає
-          let pigSpeed = 4.2;
+          let pigSpeed = 4.4;
           if (dist < 16) {
             pig.angle = Math.atan2(dx, dz);
-            pigSpeed = 9.2;
+            pigSpeed = 9.5;
           } else {
             pig.changeDirTimer -= dt;
             if (pig.changeDirTimer <= 0) {
@@ -477,25 +919,150 @@
           const px = pig.mesh.position.x + Math.sin(pig.angle) * pigSpeed * dt;
           const pz = pig.mesh.position.z + Math.cos(pig.angle) * pigSpeed * dt;
 
-          if (Math.abs(px) > 100 || Math.abs(pz) > 100) {
+          if (Math.abs(px) > 102 || Math.abs(pz) > 102) {
             pig.angle += Math.PI;
           } else {
             pig.mesh.position.x = px;
             pig.mesh.position.z = pz;
           }
-          // Підстрибування свині під час бігу
           pig.mesh.position.y = Math.abs(Math.sin(now * 0.012 + i)) * 0.18;
+        }
+
+        // Поведінка боса — сільголови Казимира Жугди
+        if (bossAlive) {
+          const bdx = player.position.x - bossGroup.position.x;
+          const bdz = player.position.z - bossGroup.position.z;
+          const bdist = Math.hypot(bdx, bdz);
+
+          if (bdist < 38) {
+            bossHudEl.style.display = 'block';
+            bossStatusEl.textContent = 'У бою!';
+            bannerEl.textContent = 'Бій біля сільради! Тараньте Казимира Жугду на швидкості!';
+
+            const angleToPlayer = Math.atan2(bdx, bdz);
+            bossGroup.rotation.y = angleToPlayer;
+
+            const bossMoveSpeed = bdist > 6 ? 6.2 : 2.5;
+            const bx = bossGroup.position.x + Math.sin(angleToPlayer) * bossMoveSpeed * dt;
+            const bz = bossGroup.position.z + Math.cos(angleToPlayer) * bossMoveSpeed * dt;
+
+            // Тримаємо боса в межах площі біля сільради
+            if (Math.hypot(bx - SILRADA_POS.x, bz - (SILRADA_POS.z + 17)) < 25) {
+              bossGroup.position.x = bx;
+              bossGroup.position.z = bz;
+            }
+
+            // Кроки боса
+            bossLegs[0].rotation.x = Math.sin(now * 0.01) * 0.45;
+            bossLegs[1].rotation.x = -Math.sin(now * 0.01) * 0.45;
+
+            // Кидок ухвал-печаток
+            bossAttackCooldown -= dt;
+            if (bossAttackCooldown <= 0) {
+              spawnBossSeal();
+              bossAttackCooldown = 1.85;
+            }
+
+            // Зіткнення гравця з босом
+            if (bdist < 2.55) {
+              const impact = Math.abs(speed);
+              if (impact > 7 && bossHitCooldown <= 0) {
+                const dmg = turbo ? 28 : 16;
+                bossHp = Math.max(0, bossHp - dmg);
+                bossHitCooldown = 0.55;
+                speed = -speed * 0.5;
+                updateHpBars();
+                bannerEl.textContent = `Влучно заїхали по Казимиру Жугді! (-${dmg} HP)`;
+
+                if (bossHp <= 0) {
+                  bossAlive = false;
+                  bossGroup.visible = false;
+                  bossHudEl.style.display = 'none';
+                  bossStatusEl.textContent = 'Переможений!';
+                }
+              } else if (playerInvuln <= 0) {
+                playerHp = Math.max(0, playerHp - 12);
+                playerInvuln = 0.9;
+                speed = -8;
+                updateHpBars();
+                bannerEl.textContent = 'Казимир Жугда виписав догану! (-12 HP)';
+              }
+            }
+          } else {
+            bossHudEl.style.display = 'none';
+            bossStatusEl.textContent = 'Патрулює сільраду';
+            // Плавне патрулювання біля сільради
+            const patrolAngle = now * 0.0008;
+            bossGroup.position.x = SILRADA_POS.x + Math.cos(patrolAngle) * 8;
+            bossGroup.position.z = SILRADA_POS.z + 17 + Math.sin(patrolAngle) * 4;
+            bossGroup.rotation.y = -patrolAngle;
+          }
+        }
+
+        // Рух снарядів-ухвал боса
+        for (let i = bossProjectiles.length - 1; i >= 0; i--) {
+          const pr = bossProjectiles[i];
+          pr.mesh.position.x += pr.vx * dt;
+          pr.mesh.position.z += pr.vz * dt;
+          pr.mesh.rotation.y += 6 * dt;
+          pr.life -= dt;
+
+          const pDist = Math.hypot(
+            pr.mesh.position.x - player.position.x,
+            pr.mesh.position.z - player.position.z
+          );
+          if (pDist < 1.35 && playerInvuln <= 0) {
+            playerHp = Math.max(0, playerHp - 15);
+            playerInvuln = 0.85;
+            updateHpBars();
+            bannerEl.textContent = 'Влучила ухвала сільради! (-15 HP)';
+            scene.remove(pr.mesh);
+            bossProjectiles.splice(i, 1);
+            continue;
+          }
+
+          if (pr.life <= 0) {
+            scene.remove(pr.mesh);
+            bossProjectiles.splice(i, 1);
+          }
+        }
+
+        // Оновлення куряви
+        for (let i = dustParticles.length - 1; i >= 0; i--) {
+          const dp = dustParticles[i];
+          dp.life -= dt;
+          dp.mesh.position.y += 1.2 * dt;
+          dp.mesh.scale.multiplyScalar(1.04);
+          if (dp.life <= 0) {
+            scene.remove(dp.mesh);
+            dustParticles.splice(i, 1);
+          }
+        }
+
+        // Умови завершення гри
+        if (playerHp <= 0) {
+          showEndOverlay(
+            'Візок зупинено!',
+            'Сільголова Казимир Жугда виявився міцнішим за вашу підвіску. Спробуйте ще раз!'
+          );
+        } else if (caughtCount >= TOTAL_PIGS && !bossAlive) {
+          showEndOverlay(
+            'Повна перемога в Шаровечці!',
+            `Усіх ${TOTAL_PIGS} свиней зібрано, а сільголову Казимира Жугду переможено біля сільради за ${elapsed.toFixed(1)} с!`
+          );
+        } else if (caughtCount >= TOTAL_PIGS && bossAlive) {
+          bannerEl.textContent = 'Усіх свиней спіймано! Тепер їдьте до сільради та переможіть Казимира Жугду!';
         }
       }
 
-      // Плавна камера позаду візка
+      // Плавна камера
       const camOffset = new THREE.Vector3(
-        -Math.sin(player.rotation.y) * 9,
-        5.5,
-        -Math.cos(player.rotation.y) * 9
+        -Math.sin(player.rotation.y) * 9.5,
+        5.8,
+        -Math.cos(player.rotation.y) * 9.5
       );
       camera.position.lerp(player.position.clone().add(camOffset), 0.12);
-      camera.lookAt(player.position.x, player.position.y + 1.4, player.position.z);
+      camera.lookAt(player.position.x, player.position.y + 1.5, player.position.z);
 
       renderer.render(scene, camera);
     }
